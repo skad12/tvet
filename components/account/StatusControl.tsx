@@ -25,7 +25,7 @@ const OPTIONS: { mode: StatusMode; label: string; hint: string }[] = [
   { mode: "auto", label: "Automatic", hint: "Stay online and receive tickets while this dashboard is open" },
   { mode: "available", label: "Online", hint: "Ready for new tickets" },
   { mode: "engaged", label: "Engaged", hint: "Busy: new tickets go to someone free first" },
-  { mode: "offline", label: "Offline", hint: "No new tickets are sent to you" },
+  { mode: "offline", label: "Offline", hint: "New tickets go to online agents; you get one only if nobody in your category is online" },
 ];
 
 const LOOK: Record<Server, { label: string; dot: string; pill: string }> = {
