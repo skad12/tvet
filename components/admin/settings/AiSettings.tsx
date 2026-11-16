@@ -9,7 +9,13 @@ import api from "@/lib/axios";
 import { apiErrorMessage } from "@/lib/apiError";
 
 type Key = "ai_enabled" | "handover_on_request" | "faq_only";
-type Config = Record<Key, boolean> & { updated_at?: string | null; updated_by?: string };
+type Config = Record<Key, boolean> & {
+  updated_at?: string | null;
+  updated_by?: string;
+  // Set while OpenAI refuses the account (no credit, key revoked).
+  paused_since?: string | null;
+  paused_reason?: string;
+};
 
 const ROWS: { key: Key; title: string; on: string; off: string }[] = [
   {
@@ -108,6 +114,16 @@ export default function AiSettings() {
           ))}
         </div>
       ) : (
+        <>
+        {config.paused_since && (
+          <div role="status" className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">The AI is paused</p>
+            <p className="mt-1">
+              {config.paused_reason || "OpenAI refused the account"}. Since {new Date(config.paused_since).toLocaleString()}, messages
+              it cannot answer from the FAQs go to agents. It is retried every 30 minutes and resumes by itself once OpenAI works again.
+            </p>
+          </div>
+        )}
         <ul className="space-y-3">
           {ROWS.map((r) => {
             const on = config[r.key];
@@ -127,6 +143,7 @@ export default function AiSettings() {
             );
           })}
         </ul>
+        </>
       )}
 
       {config?.updated_at && (
