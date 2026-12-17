@@ -757,7 +757,7 @@ export default function CreateTicket({
 
           <div className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm text-blue-800">
             <span className="font-medium">Submitting as:</span>{" "}
-            {reporterEmail || "Signed-in customer"}
+            {reporterEmail || "Signed-in trainee"}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">

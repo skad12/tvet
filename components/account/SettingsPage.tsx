@@ -2,18 +2,20 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FiBell, FiCpu, FiInfo, FiLock, FiSettings, FiUser } from "react-icons/fi";
+import { FiBell, FiCpu, FiInfo, FiLink, FiLock, FiSettings, FiUser } from "react-icons/fi";
 
 import ProfileForm from "@/components/account/ProfileForm";
 import { ChangePasswordForm } from "@/components/account/ChangePassword";
 import NotificationsPanel from "@/components/admin/settings/NotificationsPanel";
 import AiSettings from "@/components/admin/settings/AiSettings";
+import IntegrationSettings from "@/components/admin/settings/IntegrationSettings";
 
 const tabs = [
   { id: "profile", label: "Profile", icon: FiUser, hint: "Your name, email and phone", preview: false },
   { id: "security", label: "Security", icon: FiLock, hint: "Your password", preview: false },
   { id: "notifications", label: "Notifications", icon: FiBell, hint: "Alerts and emails", preview: true },
   { id: "ai", label: "AI assistant", icon: FiCpu, hint: "How the chat AI behaves", preview: false },
+  { id: "integrations", label: "Integrations", icon: FiLink, hint: "Connect outside services", preview: false },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -84,6 +86,7 @@ export default function SettingsPage() {
           )}
           {active === "notifications" && <NotificationsPanel />}
           {active === "ai" && <AiSettings />}
+          {active === "integrations" && <IntegrationSettings />}
         </motion.section>
       </div>
     </div>

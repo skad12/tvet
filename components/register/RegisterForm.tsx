@@ -227,7 +227,7 @@ export default function RegisterForm({
               {...register("accountType")}
               className="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-300"
             >
-              <option value="customer">Customer</option>
+              <option value="customer">Trainee</option>
               <option value="agent">Agent</option>
               <option value="super_agent">Super Agent</option>
             </select>

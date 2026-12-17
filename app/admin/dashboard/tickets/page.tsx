@@ -176,7 +176,7 @@ export default function TicketPage() {
                     // Who must act next: the agent, the super agent (escalated) or the customer (staff replied last).
                     { id: "awaiting_agent", label: "Waiting on agent", icon: <FiClock /> },
                     { id: "awaiting_super_agent", label: "Waiting on super agent", icon: <FiClock /> },
-                    { id: "awaiting_customer", label: "Waiting on customer", icon: <FiClock /> },
+                    { id: "awaiting_customer", label: "Waiting on trainee", icon: <FiClock /> },
                     { id: "resolved", label: "Resolved", icon: <FiCheckCircle /> },
                   ].map((status) => {
                     const on = statusFilter === status.id;

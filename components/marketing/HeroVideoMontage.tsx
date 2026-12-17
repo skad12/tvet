@@ -1,6 +1,6 @@
 const clips = [
   {
-    label: "Black customer support specialist speaking with a headset",
+    label: "Black support agent speaking with a headset",
     poster: "https://assets.mixkit.co/videos/24213/24213-thumb-720-0.jpg",
     src: "https://assets.mixkit.co/videos/24213/24213-720.mp4",
   },

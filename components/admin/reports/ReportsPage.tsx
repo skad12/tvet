@@ -42,8 +42,12 @@ type Metrics = {
   awaiting_agent: number | null;
   awaiting_super_agent: number | null;
   awaiting_customer: number | null;
-  // Who resolved the resolved tickets (agent, super_agent, admin, ai, auto).
+  // Who resolved the resolved tickets (agent, super_agent, admin, ai, ai_idle, auto); sums to resolved.
   resolved_by?: Record<string, number>;
+  // Who has each open ticket now (agent, super_agent, customer, unassigned, ai); sums to open. Null for a past period.
+  open_with?: Record<string, number> | null;
+  // Resolved tickets closed automatically (left out of time to resolve).
+  auto_closed?: number;
   ai_only: number;
   resolution_rate: number | null;
   escalation_rate: number | null;
@@ -222,15 +226,15 @@ function Narrative({ report, from, to, activity, past }: { report: Report; from:
         {m.sla.compliance !== null && (
           <>
             {" "}
-            <strong>{pct(m.sla.compliance)}</strong> of resolved tickets met their SLA
+            <strong>{pct(m.sla.compliance)}</strong> of resolved tickets that reached staff met their SLA
+            {m.sla.overdue > 0 ? ", and" : "."}
           </>
         )}
-        {m.sla.overdue > 0 ? (
+        {m.sla.overdue > 0 && (
           <>
-            , and <strong className="text-rose-600">{m.sla.overdue}</strong> open {isAre(m.sla.overdue)} overdue{atEnd}.
+            {" "}
+            <strong className="text-rose-600">{m.sla.overdue}</strong> open {isAre(m.sla.overdue)} overdue{atEnd}.
           </>
-        ) : (
-          "."
         )}
       </p>
       <p>
@@ -270,9 +274,19 @@ function resolvedBy(m: { resolved_by?: Record<string, number> }) {
   if (!by) return "";
   const parts: [string, string][] = [
     ["agent", "by agents"], ["super_agent", "by super agents"], ["admin", "by admins"],
-    ["ai", "by the AI"], ["auto", "closed automatically"],
+    ["ai", "solved by the AI (trainee confirmed)"], ["ai_idle", "AI chats closed after going quiet"],
+    ["auto", "closed after the trainee stopped replying"],
   ];
   return parts.filter(([k]) => by[k]).map(([k, words]) => `${by[k]} ${words}`).join(" · ");
+}
+
+/** "now: 3 with an agent · 1 with a super agent · 2 waiting on the trainee · …", adding up to the open total. */
+function openWith(w: Record<string, number>) {
+  const parts: [string, string][] = [
+    ["agent", "with an agent"], ["super_agent", "with a super agent"], ["customer", "waiting on the trainee"],
+    ["unassigned", "waiting to be assigned"], ["ai", "still with the AI"],
+  ];
+  return "now: " + parts.map(([k, words]) => `${w[k] ?? 0} ${words}`).join(" · ");
 }
 
 const STATES = [
@@ -281,7 +295,7 @@ const STATES = [
   { id: "escalated", label: "Escalated" },
   { id: "awaiting_agent", label: "Waiting on agent (now)" },
   { id: "awaiting_super_agent", label: "Waiting on super agent (now)" },
-  { id: "awaiting_customer", label: "Waiting on customer (now)" },
+  { id: "awaiting_customer", label: "Waiting on trainee (now)" },
   { id: "resolved", label: "Resolved" },
 ];
 
@@ -538,12 +552,12 @@ export default function ReportsPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi icon={<FiInbox />} label="Tickets" value={m.total} sub={prevLabel ? "vs previous" : undefined} delta={<Delta value={ch?.total} />} />
             <Kpi icon={<FiCheckCircle />} label="Resolved" value={m.resolved} sub={resolvedBy(m) || `${pct(m.resolution_rate)} of tickets`} delta={<Delta value={ch?.resolved} />} />
-            <Kpi icon={<FiActivity />} label={pastPeriod ? "Open at period end" : "Still open"} value={m.open} sub={m.awaiting_agent == null ? "as it stood when the period ended" : `now: ${m.awaiting_agent} on agent · ${m.awaiting_super_agent} on super agent · ${m.awaiting_customer} on customer`} />
-            <Kpi icon={<FiAlertTriangle />} label="Escalated" value={m.escalated} sub={`${pct(m.escalation_rate)} · ${m.escalated_open} open`} delta={<Delta value={ch?.escalated} goodWhenDown />} />
+            <Kpi icon={<FiActivity />} label={pastPeriod ? "Open at period end" : "Still open"} value={m.open} sub={m.open_with ? openWith(m.open_with) : m.awaiting_agent == null ? "as it stood when the period ended" : `now: ${m.awaiting_agent} on agent · ${m.awaiting_super_agent} on super agent · ${m.awaiting_customer} on trainee`} />
+            <Kpi icon={<FiAlertTriangle />} label="Escalated" value={m.escalated} sub={`${pct(m.escalation_rate)} · ${m.escalated_open} open · ${m.escalated - m.escalated_open} resolved (part of the totals)`} delta={<Delta value={ch?.escalated} goodWhenDown />} />
             <Kpi icon={<FiCpu />} label="Handled by AI alone" value={m.ai_only} sub={`${pct(m.ai_only_rate)} of tickets`} />
             <Kpi icon={<FiZap />} label="First staff reply" value={duration(m.avg_staff_first_response_seconds)} sub="average" delta={<Delta value={ch?.avg_staff_first_response_seconds} goodWhenDown />} />
-            <Kpi icon={<FiClock />} label="Time to resolve" value={duration(m.avg_resolution_seconds)} sub={`median ${duration(m.median_resolution_seconds)}`} delta={<Delta value={ch?.avg_resolution_seconds} goodWhenDown />} />
-            <Kpi icon={<FiShield />} label="SLA met" value={pct(m.sla.compliance)} sub={`${m.sla.met} met · ${m.sla.missed} missed`} />
+            <Kpi icon={<FiClock />} label="Time to resolve" value={duration(m.avg_resolution_seconds)} sub={`median ${duration(m.median_resolution_seconds)}${m.auto_closed ? ` · leaves out ${m.auto_closed} closed automatically` : ""}`} delta={<Delta value={ch?.avg_resolution_seconds} goodWhenDown />} />
+            <Kpi icon={<FiShield />} label="SLA met" value={pct(m.sla.compliance)} sub={`${m.sla.met} met · ${m.sla.missed} missed · only tickets that reached staff`} />
           </div>
 
           <div className="grid gap-6 xl:grid-cols-2">

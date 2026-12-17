@@ -21,7 +21,7 @@ export default function AdBox() {
         <div>
           <Image
             src={logo}
-            alt="Customer dashboard hero"
+            alt="TVET Support"
             width={200}
             height={200}
             className="rounded object-cover"

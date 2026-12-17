@@ -64,16 +64,17 @@ export default function SlaBadge({ ticket, className = "" }: { ticket: any; clas
   const open = !!sla && sla.status !== "met" && sla.status !== "missed";
   const now = useNow(open);
   // Who must act next (Ticket.waiting_for): the agent, the super agent (it was
-  // escalated) or the customer (staff replied last).
+  // escalated and no super agent has replied since) or the trainee (staff replied
+  // last; the backend calls this "customer").
   const waiting = ticket?.waiting_for ?? ticket?.raw?.waiting_for ?? ((ticket?.waiting_on ?? ticket?.raw?.waiting_on) === "user" ? "customer" : null);
-  // Waiting on the customer: show that rather than a deadline nobody on staff can act on.
+  // Waiting on the trainee: show that rather than a deadline nobody on staff can act on.
   if (waiting === "customer") {
     return (
       <span
         className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 sm:text-xs ${className}`}
-        title="Staff replied last; waiting for the customer to answer"
+        title="Staff replied last; waiting for the trainee to answer"
       >
-        Waiting on customer
+        Waiting on trainee
       </span>
     );
   }

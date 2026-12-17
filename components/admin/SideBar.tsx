@@ -78,7 +78,7 @@ export default function Sidebar({ onClose }) {
           <div className="flex items-center gap-3">
             <Image
               src={logo}
-              alt="Customer dashboard hero"
+              alt="TVET Support logo"
               width={30}
               height={30}
               className="rounded object-cover"
